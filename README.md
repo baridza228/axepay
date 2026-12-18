@@ -276,3 +276,14 @@ The frontend is copied into `backend/app/static`, so the Railway service with Ro
 ### Railway: устойчивый запуск в одном сервисе AXEPAY
 
 В сервисе `axepay` оставьте Root Directory `/backend` и Start Command `python -m app.run_all`. Супервизор перезапускает упавший API, Telegram-бот или фоновый процесс отдельно, с увеличивающейся паузой; падение одного процесса больше не должно автоматически выключать остальные. Причину повторных падений всё равно нужно смотреть по строкам `Process ... exited` и traceback конкретного процесса.
+
+
+## Railway migrations (single AXEPAY service)
+
+Keep the service Root Directory set to `/backend`. Set Railway **Pre-deploy Command** to:
+
+```bash
+alembic upgrade head
+```
+
+The migration environment normalizes Railway PostgreSQL URLs to `postgresql+asyncpg://`, matching the application's async database driver. Keep the Start Command as `python -m app.run_all`.
