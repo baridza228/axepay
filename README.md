@@ -271,3 +271,8 @@ Telegram long polling, сверку пополнений и ops-monitor. Есл�
 ### Railway: Telegram Mini App in the same `axepay` service
 
 The frontend is copied into `backend/app/static`, so the Railway service with Root Directory `/backend` serves it from the same HTTPS domain as the API. Set `TELEGRAM_WEBAPP_URL` to the public Railway domain of `axepay` (for example, `https://YOUR-AXEPAY-DOMAIN.up.railway.app`, without a trailing slash). The Mini App is served at `/`; API routes remain under `/api/v1`.
+
+
+### Railway: устойчивый запуск в одном сервисе AXEPAY
+
+В сервисе `axepay` оставьте Root Directory `/backend` и Start Command `python -m app.run_all`. Супервизор перезапускает упавший API, Telegram-бот или фоновый процесс отдельно, с увеличивающейся паузой; падение одного процесса больше не должно автоматически выключать остальные. Причину повторных падений всё равно нужно смотреть по строкам `Process ... exited` и traceback конкретного процесса.
