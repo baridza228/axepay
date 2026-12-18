@@ -39,7 +39,7 @@ async def telegram_call(
     method: str,
     payload: dict[str, Any] | None = None,
 ) -> Any:
-    response = await client.post(f"{client.base_url}/{method}", json=payload or {})
+    response = await client.post(method, json=payload or {})
     response.raise_for_status()
     body = response.json()
     if not body.get("ok"):
