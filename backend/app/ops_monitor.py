@@ -15,7 +15,7 @@ from app.models import (
     OpsAlertState,
 )
 
-logger = logging.getLogger("payday.ops_monitor")
+logger = logging.getLogger("axepay.ops_monitor")
 
 
 def _telegram_targets() -> list[str]:
@@ -63,13 +63,13 @@ async def collect_alerts(now: datetime | None = None, monitor_started_at: dateti
         )
         if (heartbeat_age is not None and heartbeat_age > worker_timeout) or missing_heartbeat_expired:
             age_text = "heartbeat отсутствует" if heartbeat_age is None else f"нет heartbeat {int(heartbeat_age)} сек."
-            alerts["worker_offline"] = f"🚨 Payday: deposit-worker недоступен ({age_text}). Проверьте контейнер и логи."
-        elif worker.status == "degraded":
-            alerts["worker_degraded"] = f"⚠️ Payday: deposit-worker работает с ошибками. Последняя ошибка: {(worker.last_error or 'не указана')[:350]}"
+            alerts["worker_offline"] = f"🚨 AXEPAY: deposit-worker недоступен ({age_text}). Проверьте контейнер и логи."
+        elif worker is not None and worker.status == "degraded":
+            alerts["worker_degraded"] = f"⚠️ AXEPAY: deposit-worker работает с ошибками. Последняя ошибка: {(worker.last_error or 'не указана')[:350]}"
 
         review_count = await db.scalar(select(func.count()).select_from(Deposit).where(Deposit.status == DepositStatus.REVIEW)) or 0
         if review_count:
-            alerts["deposits_review"] = f"⚠️ Payday: {review_count} пополнений ожидают ручной проверки. Откройте админ-панель → Мониторинг."
+            alerts["deposits_review"] = f"⚠️ AXEPAY: {review_count} пополнений ожидают ручной проверки. Откройте админ-панель → Мониторинг."
 
         stale_cutoff = now - timedelta(minutes=10)
         stale_deposits = await db.scalar(select(func.count()).select_from(Deposit).where(
@@ -77,21 +77,21 @@ async def collect_alerts(now: datetime | None = None, monitor_started_at: dateti
             Deposit.created_at <= stale_cutoff,
         )) or 0
         if stale_deposits:
-            alerts["stale_deposits"] = f"⏳ Payday: {stale_deposits} пополнений висят более 10 минут. Проверьте провайдеров и сверку."
+            alerts["stale_deposits"] = f"⏳ AXEPAY: {stale_deposits} пополнений висят более 10 минут. Проверьте провайдеров и сверку."
 
         webhook_cutoff = now - timedelta(minutes=5)
         unprocessed = await db.scalar(select(func.count()).select_from(ProviderEvent).where(
             ProviderEvent.processed.is_(False), ProviderEvent.received_at <= webhook_cutoff,
         )) or 0
         if unprocessed:
-            alerts["webhook_backlog"] = f"📩 Payday: {unprocessed} webhook-событий не обработаны более 5 минут."
+            alerts["webhook_backlog"] = f"📩 AXEPAY: {unprocessed} webhook-событий не обработаны более 5 минут."
 
         stale_orders = await db.scalar(select(func.count()).select_from(PaymentOrder).where(
             PaymentOrder.status.in_(["submitting", "processing", "review"]),
             PaymentOrder.updated_at <= stale_cutoff,
         )) or 0
         if stale_orders:
-            alerts["stale_orders"] = f"⏳ Payday: {stale_orders} заказов не обновлялись более 10 минут. Проверьте админ-панель."
+            alerts["stale_orders"] = f"⏳ AXEPAY: {stale_orders} заказов не обновлялись более 10 минут. Проверьте админ-панель."
     return alerts
 
 
@@ -119,7 +119,7 @@ async def sync_alert_states(active: dict[str, str], now: datetime | None = None)
                 sent += 1
         for key, row in by_key.items():
             if row.is_active and key not in active:
-                recovery = f"✅ Payday: проблема устранена — {key}."
+                recovery = f"✅ AXEPAY: проблема устранена — {key}."
                 if await send_telegram(recovery):
                     recovered += 1
                 row.is_active = False

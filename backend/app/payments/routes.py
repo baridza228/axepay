@@ -649,7 +649,7 @@ async def get_payment_order(order_id: UUID, user: User = Depends(current_user), 
 
 @router.get("/payments/orders", response_model=list[OrderOut])
 async def list_payment_orders(limit: int = Query(50, ge=1, le=100), user: User = Depends(current_user), db: AsyncSession = Depends(get_db)):
-    return list((await db.scalars(select(PaymentOrder).where(PaymentOrder.user_id == user.id).order_by(PaymentOrder.created_at.desc()).limit(limit))).all())
+    return list((await db.scalars(select(PaymentOrder).where(PaymentOrder.user_id == user.id).order_by(PaymentOrder.updated_at.desc()).limit(limit))).all())
 
 @router.get("/wallet/transactions")
 async def wallet_transactions(limit: int = Query(50, ge=1, le=100), user: User = Depends(current_user), db: AsyncSession = Depends(get_db)):
