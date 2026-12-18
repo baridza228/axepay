@@ -248,3 +248,21 @@ For Railway, create a second service from the same repository and branch:
 Run exactly one polling instance for this bot token. If Telegram reports HTTP
 409, another polling instance or an existing webhook is competing for updates.
 This bot uses long polling; it does not automatically delete an existing webhook.
+
+
+## Railway: один сервис `axepay`
+
+Для деплоя backend установите Root Directory = `/backend` и Start Command:
+
+```bash
+python -m app.run_all
+```
+
+`app.run_all` запускает в одном Railway-сервисе API (на порту Railway `PORT`),
+Telegram long polling, сверку пополнений и ops-monitor. Если один из процессов
+завершается, supervisor останавливает остальные, чтобы Railway перезапустил
+всю службу. Отдельные Railway-сервисы для этих процессов не нужны.
+
+В Variables сервиса должны быть настроены как минимум `DATABASE_URL`,
+`REDIS_URL` (если используется), `JWT_SECRET` и `TELEGRAM_BOT_TOKEN`.
+Для кнопки Mini App дополнительно задайте `TELEGRAM_WEBAPP_URL`.
