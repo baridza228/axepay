@@ -226,3 +226,25 @@ OPS_ALERT_REPEAT_SECONDS=1800
 Чтобы получить chat ID, напишите вашему боту `/start`, затем получите `chat.id` из обновлений бота через Telegram Bot API `getUpdates`. Для группы добавьте бота в группу и используйте отрицательный chat ID. Не публикуйте токен бота. Можно указать несколько получателей: `ADMIN_TELEGRAM_CHAT_IDS=123456789,-1001234567890`.
 
 После настройки выполните `docker compose up -d --build`. API применит миграцию `0008_ops_alerts`; Compose запустит отдельный контейнер `ops-monitor`. Вкладка «Мониторинг» покажет, настроены ли Telegram-уведомления и сколько чатов получают сообщения. Для фактической доставки нужен доступ контейнера к `api.telegram.org` и корректный `TELEGRAM_BOT_TOKEN`.
+
+
+## Telegram bot process (long polling)
+
+The FastAPI service does not itself consume Telegram updates. Run the bot as a
+separate process using `python -m app.telegram_bot` (the `telegram-bot` service
+is included in Docker Compose). It handles `/start` and `/help` and displays a
+Mini App button when `TELEGRAM_WEBAPP_URL` is configured.
+
+For Railway, create a second service from the same repository and branch:
+- Root Directory: `/backend`
+- Start Command: `python -m app.telegram_bot`
+- Variables: add `TELEGRAM_BOT_TOKEN` with the same bot token used by the API,
+  `TELEGRAM_WEBAPP_URL` with the public HTTPS URL of the deployed frontend,
+  `DATABASE_URL` and `JWT_SECRET` (the shared settings module requires these
+  values at startup; use Railway Reference Variables for the existing database
+  and the same JWT secret as the API). The bot process itself does not connect
+  to PostgreSQL or Redis.
+
+Run exactly one polling instance for this bot token. If Telegram reports HTTP
+409, another polling instance or an existing webhook is competing for updates.
+This bot uses long polling; it does not automatically delete an existing webhook.

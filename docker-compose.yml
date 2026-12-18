@@ -48,6 +48,18 @@ services:
       retries: 12
       start_period: 20s
 
+  telegram-bot:
+    build:
+      context: ./backend
+    env_file: .env
+    depends_on:
+      api:
+        condition: service_healthy
+    command: ["python", "-m", "app.telegram_bot"]
+    restart: unless-stopped
+    volumes:
+      - ./backend:/app
+
   deposit-worker:
     build:
       context: ./backend

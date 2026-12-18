@@ -8,6 +8,7 @@ class Settings(BaseSettings):
     database_url: str
     redis_url: str = "redis://localhost:6379/0"
     telegram_bot_token: str = ""
+    telegram_webapp_url: str = ""
     telegram_auth_disabled: bool = False
     telegram_initdata_max_age_seconds: int = 86400
     jwt_secret: str
