@@ -1,3 +1,4 @@
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
@@ -8,6 +9,13 @@ class Settings(BaseSettings):
     database_url: str
     redis_url: str = "redis://localhost:6379/0"
     telegram_bot_token: str = ""
+
+    @field_validator("telegram_bot_token", mode="before")
+    @classmethod
+    def normalize_telegram_bot_token(cls, value: object) -> str:
+        # Railway variables are sometimes pasted with a trailing slash/space.
+        # Telegram tokens themselves never contain URL separators.
+        return str(value or "").strip().rstrip("/")
     telegram_webapp_url: str = ""
     telegram_auth_disabled: bool = False
     telegram_initdata_max_age_seconds: int = 86400

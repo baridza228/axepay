@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090b10">
+  <meta name="description" content="Payday — платежи и пополнение баланса">
+  <title>Payday</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="Payday главная"><span class="brand-mark">p</span><span>payday<span class="brand-dot">.</span></span></a>
+      <div class="profile-chip"><span class="online-dot"></span><span id="profile-name">Аккаунт</span></div>
+    </header>
+
+    <main>
+      <section id="screen-home" class="screen active">
+        <div class="eyebrow">ВАШ БАЛАНС</div>
+        <div class="balance-card">
+          <div class="balance-glow"></div>
+          <div class="balance-head"><span>Доступно для оплаты</span><span class="usdt-pill">USDT</span></div>
+          <div class="balance-value" id="balance-value">— <small>USDT</small></div>
+          <div class="balance-foot"><span>Зарезервировано <b id="reserved-value">—</b></span><button class="icon-button" id="refresh-balance" aria-label="Обновить баланс">↻</button></div>
+          <button class="primary-button balance-action" data-nav="topup"><span>＋</span> Пополнить баланс</button>
+        </div>
+
+        <div class="section-heading"><div><div class="eyebrow">БЫСТРЫЙ ДОСТУП</div><h2>Что хотите сделать?</h2></div></div>
+        <div class="action-grid">
+          <button class="action-tile" data-nav="topup"><span class="tile-icon mint">↗</span><b>Пополнить</b><small>Добавить USDT</small></button>
+          <button class="action-tile" data-nav="services"><span class="tile-icon violet">◈</span><b>Оплатить</b><small>Услуги и сервисы</small></button>
+          <button class="action-tile" data-nav="history"><span class="tile-icon blue">≡</span><b>История</b><small>Ваши операции</small></button>
+        </div>
+
+        <div class="section-heading"><div><div class="eyebrow">ПОСЛЕДНИЕ ДВИЖЕНИЯ</div><h2>История операций</h2></div><button class="text-button" data-nav="history">Все операции →</button></div>
+        <div id="home-transactions" class="transaction-list"><div class="empty-state">Загрузка операций…</div></div>
+      </section>
+
+      <section id="screen-topup" class="screen">
+        <button class="back-link" data-nav="home">← Назад</button>
+        <div class="eyebrow">ПОПОЛНЕНИЕ</div><h1>Пополнить баланс</h1>
+        <p class="muted intro">Укажите сумму, которую хотите получить на баланс. Комиссия будет рассчитана автоматически.</p>
+        <div class="panel topup-panel">
+          <label for="deposit-provider">Способ пополнения</label>
+          <select id="deposit-provider" class="form-input">
+            <option value="xrocket">xRocket</option>
+            <option value="cryptopay">CryptoBot</option>
+            <option value="lavepay" selected>LavePay</option>
+          </select>
+          <label for="receive-amount">Сумма к получению</label>
+          <div class="amount-input-wrap"><input id="receive-amount" type="number" inputmode="decimal" min="1" max="9999" step="0.01" value="25.00"><span>USDT</span></div>
+          <div class="quick-amounts"><button data-amount="10">10</button><button data-amount="25">25</button><button data-amount="50">50</button><button data-amount="100">100</button></div>
+          <div class="quote-lines">
+            <div><span>К оплате</span><strong id="pay-amount">— USDT</strong></div>
+            <div><span>Комиссия</span><strong id="fee-amount">— USDT</strong></div>
+            <div class="quote-total"><span>На баланс поступит</span><strong id="receive-preview">— USDT</strong></div>
+          </div>
+          <button id="create-deposit" class="primary-button full-button" disabled>Продолжить к оплате <span>→</span></button>
+          <p id="deposit-provider-hint" class="fine-print">Выбранный способ откроет отдельный счёт. Зачисление произойдёт после подтверждённого вебхука провайдера.</p>
+        </div>
+        <div class="notice"><span>ⓘ</span><p>У каждого провайдера собственная комиссия. На баланс зачисляется сумма «К получению» после проверки фактического платежа. Повторные уведомления не создают повторное зачисление.</p></div>
+        <div class="section-heading"><div><div class="eyebrow">ВАШИ ПОПОЛНЕНИЯ</div><h2>Последние счета</h2></div></div>
+        <div id="deposit-list" class="transaction-list"><div class="empty-state">Загрузка…</div></div>
+      </section>
+
+      <section id="screen-services" class="screen">
+        <button class="back-link" data-nav="home">← Назад</button>
+        <div class="eyebrow">КАТАЛОГ</div><h1>Оплата услуг</h1>
+        <p class="muted intro">Оплачивайте услуги с внутреннего баланса Payday.</p>
+        <button class="service-card qr-service" data-nav="sbpqr"><span class="service-symbol qr-symbol">⌗</span><span class="service-card-copy"><b>Оплатить по СБП QR</b><small>Проверка получателя и суммы до подтверждения</small></span><span class="service-card-action">Открыть →</span></button>
+        <div id="services-list" class="service-list"><div class="empty-state">Загрузка каталога…</div></div>
+        <div class="notice"><span>ⓘ</span><p>Каталог отображает только услуги, которые включены и настроены администратором. Оплата QR доступна при включённых выплатах по API у LavePay.</p></div>
+      </section>
+
+      <section id="screen-sbpqr" class="screen">
+        <button class="back-link" data-nav="services">← Назад к услугам</button>
+        <div class="eyebrow">ОПЛАТА ПО СБП</div><h1>Оплатить QR-код</h1>
+        <p class="muted intro">Вставьте ссылку из QR-кода или отсканируйте его. Сначала покажем магазин, сумму в рублях и точное списание в USDT. Деньги спишутся только после вашего подтверждения.</p>
+        <div class="panel qr-panel">
+          <label for="sbp-qr-input">Ссылка из QR-кода СБП</label>
+          <textarea id="sbp-qr-input" class="form-input qr-input" rows="3" maxlength="2048" placeholder="https://qr.nspk.ru/…"></textarea>
+          <button id="scan-sbp-qr" class="secondary-button full-button" type="button">⌗ Сканировать камерой Telegram</button>
+          <button id="check-sbp-qr" class="primary-button full-button" type="button">Проверить QR <span>→</span></button>
+          <div id="sbp-qr-quote" class="qr-quote hidden" aria-live="polite"></div>
+          <button id="confirm-sbp-qr" class="primary-button full-button hidden" type="button">Подтвердить и оплатить</button>
+          <button id="refresh-sbp-qr" class="secondary-button full-button hidden" type="button">Проверить статус оплаты</button>
+          <p class="fine-print">Котировка действует ограниченное время. Если срок истёк или цена изменилась, потребуется проверить QR заново.</p>
+        </div>
+        <div class="notice"><span>ⓘ</span><p>Перед подтверждением обязательно проверьте название получателя и сумму. Перевод по QR после успешного исполнения может быть необратим; возврат магазина обрабатывается отдельно.</p></div>
+      </section>
+
+      <section id="screen-history" class="screen">
+        <button class="back-link" data-nav="home">← Назад</button>
+        <div class="eyebrow">АКТИВНОСТЬ</div><h1>История операций</h1>
+        <div class="history-tabs"><button class="selected" data-history-tab="all">Все</button><button data-history-tab="deposits">Пополнения</button><button data-history-tab="payments">Оплаты</button></div>
+        <div id="all-transactions" class="transaction-list"><div class="empty-state">Загрузка операций…</div></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Основная навигация">
+      <button class="nav-item selected" data-nav="home"><span>⌂</span><small>Главная</small></button>
+      <button class="nav-item" data-nav="topup"><span>＋</span><small>Пополнить</small></button>
+      <button class="nav-item" data-nav="services"><span>◈</span><small>Оплатить</small></button>
+      <button class="nav-item" data-nav="history"><span>≡</span><small>История</small></button>
+    </nav>
+  </div>
+
+  <div id="order-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="order-title">
+    <div class="modal-card">
+      <button id="close-order" class="modal-close" aria-label="Закрыть">×</button>
+      <div class="eyebrow">НОВЫЙ ЗАКАЗ</div><h2 id="order-title">Оплата услуги</h2>
+      <p id="order-description" class="muted modal-description"></p>
+      <form id="order-form">
+        <label for="order-account">Аккаунт / получатель</label><input id="order-account" class="form-input" required maxlength="160" placeholder="Введите данные получателя">
+        <label for="order-amount">Сумма услуги</label><input id="order-amount" class="form-input" type="number" min="1" step="1" required placeholder="Например, 500">
+        <label for="order-max-debit">Максимальное списание с баланса (USDT)</label><input id="order-max-debit" class="form-input" type="number" min="0.01" step="0.01" required placeholder="Например, 8.00">
+        <p class="fine-print modal-note">Укажите верхний предел списания. Фактическая стоимость будет подтверждена поставщиком; остаток резерва вернётся на баланс.</p>
+        <button class="primary-button full-button" type="submit">Подтвердить заказ <span>→</span></button>
+      </form>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+  <div id="loading-overlay" class="loading-overlay hidden"><div class="spinner"></div><span>Подождите…</span></div>
+  <script src="/app.js"></script>
+</body>
+</html>

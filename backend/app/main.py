@@ -1,4 +1,6 @@
+from pathlib import Path
 from fastapi import FastAPI, Depends, HTTPException
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from app.config import settings
@@ -40,3 +42,10 @@ async def telegram_auth(payload: TelegramAuthRequest, db: AsyncSession = Depends
     if user.status.value != "active":
         raise HTTPException(403, "Account is not active")
     return TokenResponse(access_token=create_access_token(str(user.id)))
+
+
+# Serve the Telegram Mini App from the same Railway service.
+# API routes above take precedence; remaining paths resolve to frontend assets.
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+if STATIC_DIR.is_dir():
+    app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="frontend")

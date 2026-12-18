@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090b10"><meta name="robots" content="noindex,nofollow"><title>Payday · Администрирование</title>
+  <link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+  <div class="admin-shell">
+    <header class="admin-top"><a class="brand" href="/"><span class="brand-mark">p</span> payday<span class="brand-dot">.</span></a><span class="admin-label">CONTROL PANEL</span></header>
+    <section id="login" class="login-card">
+      <div class="eyebrow">ЗАЩИЩЁННЫЙ ДОСТУП</div><h1>Панель управления</h1>
+      <p>Введите административный API-токен. Он хранится только в текущей вкладке браузера.</p>
+      <form id="login-form"><input id="admin-token" type="password" autocomplete="current-password" placeholder="ADMIN_API_TOKEN" required><button class="primary">Войти</button></form>
+      <div id="login-error" class="error"></div>
+    </section>
+    <div id="panel" class="hidden">
+      <nav class="tabs">
+        <button data-tab="overview" class="active">Обзор</button><button data-tab="monitoring">Мониторинг</button><button data-tab="users">Пользователи</button>
+        <button data-tab="deposits">Пополнения</button><button data-tab="orders">Заказы</button>
+        <button data-tab="services">Каталог</button><button data-tab="audit">Журнал</button>
+        <button id="logout" class="logout">Выйти</button>
+      </nav>
+      <main>
+        <section id="tab-overview" class="tab active"><div class="page-head"><div><div class="eyebrow">PAYDAY</div><h1>Обзор системы</h1></div><button class="secondary" id="refresh-overview">Обновить</button></div><div id="stats" class="stats"></div><div class="hint">Денежные корректировки из этой панели не выполняются. Спорные операции требуют проверки по данным провайдера и ledger.</div><div class="page-head" style="margin-top:24px"><h2>Сверка LavePay</h2><button class="secondary" id="run-reconciliation">Получить отчёт</button></div><div id="reconciliation-result" class="hint">Отчёт ещё не запрашивался.</div></section>
+        <section id="tab-monitoring" class="tab">
+          <div class="page-head"><div><div class="eyebrow">ОПЕРАЦИОННЫЙ КОНТРОЛЬ</div><h1>Мониторинг платежей</h1><p class="muted">Обновление автоматически каждые 30 секунд, пока открыта эта вкладка.</p></div><button class="secondary" id="refresh-monitoring">Обновить</button></div>
+          <div id="worker-health" class="monitor-grid"></div>
+          <h2>Пополнения по провайдерам</h2><div id="provider-health" class="table-wrap"></div>
+          <h2>Зависшие пополнения</h2><div id="stale-deposits" class="table-wrap"></div>
+          <h2>Пополнения на ручной проверке</h2><div id="review-deposits" class="table-wrap"></div>
+          <h2>Необработанные webhook-события</h2><div id="pending-webhooks" class="table-wrap"></div>
+        </section>
+        <section id="tab-users" class="tab"><div class="page-head"><div><div class="eyebrow">АККАУНТЫ</div><h1>Пользователи</h1></div></div><div class="toolbar"><input id="user-search" placeholder="Telegram ID, username или имя"><select id="user-status"><option value="">Все статусы</option><option value="active">Активные</option><option value="restricted">Ограниченные</option><option value="closed">Закрытые</option></select><button class="secondary" id="search-users">Найти</button></div><div id="users-table" class="table-wrap"></div></section>
+        <section id="tab-deposits" class="tab"><div class="page-head"><div><div class="eyebrow">ПЛАТЕЖИ</div><h1>Пополнения</h1></div><button class="secondary" id="refresh-deposits">Обновить</button></div><div class="toolbar"><select id="deposit-status"><option value="">Все статусы</option><option>created</option><option>pending</option><option>paid</option><option>review</option><option>expired</option><option>failed</option></select><button class="secondary" id="filter-deposits">Применить</button></div><div id="deposits-table" class="table-wrap"></div></section>
+        <section id="tab-orders" class="tab"><div class="page-head"><div><div class="eyebrow">ПОСТАВЩИКИ</div><h1>Заказы</h1></div><button class="secondary" id="refresh-orders">Обновить</button></div><div class="toolbar"><select id="order-status"><option value="">Все статусы</option><option>created</option><option>processing</option><option>completed</option><option>failed</option><option>review</option></select><button class="secondary" id="filter-orders">Применить</button></div><div id="orders-table" class="table-wrap"></div></section>
+        <section id="tab-services" class="tab"><div class="page-head"><div><div class="eyebrow">ПРОДУКТ</div><h1>Каталог услуг</h1></div><button class="primary" id="new-service">＋ Добавить услугу</button></div><div id="services-table" class="table-wrap"></div><form id="service-form" class="service-form hidden"><h2 id="service-form-title">Новая услуга</h2><input id="svc-id" type="hidden"><div class="form-grid"><label>Код<input id="svc-code" required pattern="[a-z0-9][a-z0-9_-]*" maxlength="64"></label><label>Название<input id="svc-title" required maxlength="128"></label><label>Категория<input id="svc-category" required maxlength="64"></label><label>Провайдер<select id="svc-provider"><option value="lavepay">LavePay</option><option value="">Не назначен</option></select></label><label>Минимум<input id="svc-min" type="number" min="0.01" step="0.01" value="1" required></label><label>Максимум<input id="svc-max" type="number" min="0.01" step="0.01" value="1000" required></label></div><label>Описание<textarea id="svc-description" maxlength="512"></textarea></label><label>Настройки провайдера (JSON)<textarea id="svc-config" spellcheck="false">{"kind":"steam"}</textarea></label><label class="check"><input id="svc-enabled" type="checkbox"> Включить услугу в пользовательском каталоге</label><div class="form-actions"><button type="button" class="secondary" id="cancel-service">Отмена</button><button class="primary">Сохранить</button></div></form></section>
+        <section id="tab-audit" class="tab"><div class="page-head"><div><div class="eyebrow">БЕЗОПАСНОСТЬ</div><h1>Журнал действий</h1></div><button class="secondary" id="refresh-audit">Обновить</button></div><div id="audit-table" class="table-wrap"></div></section>
+      </main>
+    </div>
+    <div id="toast" role="status"></div>
+  </div>
+  <script src="/admin.js"></script>
+</body></html>
