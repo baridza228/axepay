@@ -8,8 +8,8 @@ branch_labels = None
 depends_on = None
 
 def upgrade():
-    user_status = sa.Enum("ACTIVE", "RESTRICTED", "CLOSED", name="userstatus")
-    ledger_status = sa.Enum("POSTED", "REVERSED", name="ledgerstatus")
+    user_status = postgresql.ENUM("ACTIVE", "RESTRICTED", "CLOSED", name="userstatus", create_type=False)
+    ledger_status = postgresql.ENUM("POSTED", "REVERSED", name="ledgerstatus", create_type=False)
     user_status.create(op.get_bind(), checkfirst=True)
     ledger_status.create(op.get_bind(), checkfirst=True)
     op.create_table("users",

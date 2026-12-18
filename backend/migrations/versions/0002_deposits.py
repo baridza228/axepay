@@ -10,7 +10,7 @@ depends_on = None
 
 
 def upgrade():
-    status = sa.Enum("CREATED", "PENDING", "PAID", "REVIEW", "EXPIRED", "FAILED", name="depositstatus")
+    status = postgresql.ENUM("CREATED", "PENDING", "PAID", "REVIEW", "EXPIRED", "FAILED", name="depositstatus", create_type=False)
     status.create(op.get_bind(), checkfirst=True)
     op.create_table(
         "deposits",
